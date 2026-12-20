@@ -169,12 +169,11 @@ $ imposter bundle -t awslambda -v 5 -a arm64 -o bundle.zip
 > [!NOTE]
 > Bundled plugins are only loaded by the engine when the `IMPOSTER_EXTERNAL_PLUGINS` environment variable is set to `true` on the Lambda function. The CLI logs a reminder when it creates a bundle with plugins. See [Plugins](./plugins.md) for more information on how plugins are loaded.
 
-If the resolved engine version uses the JVM runtime — for example, when you bundle without `-v`, as `latest` currently resolves to a JVM engine version — the CLI logs a warning and creates the bundle without plugins. Passing `--include-plugins` explicitly with a JVM engine version is an error, so use a 5.x engine version to bundle plugins.
+If the resolved engine version uses the JVM runtime the CLI logs a warning and creates the bundle without plugins. Passing `--include-plugins` explicitly with a JVM engine version is an error, so use a 5.x engine version to bundle plugins.
 
 Plugins that only exist for the JVM engine (such as `store-redis`) have no native build, so they are skipped with a warning and the remaining plugins are bundled.
 
-> [!NOTE]
-> If you create a Lambda bundle manually (see [Creating a bundle for Lambda (manual)](#creating-a-bundle-for-lambda-manual)), plugins are not added for you. You must supply the plugin binaries yourself and set `IMPOSTER_EXTERNAL_PLUGINS=true` on the function.
+> If you create a Lambda bundle manually (see [Creating a bundle for Lambda (manual)](#creating-a-bundle-for-lambda-manual)), you must supply the plugin binaries yourself and set `IMPOSTER_EXTERNAL_PLUGINS=true` on the function.
 
 Deploying with `imposter remote deploy` bundles configured plugins automatically for native engine versions and manages the `IMPOSTER_EXTERNAL_PLUGINS` variable for you — see [Deploy Imposter to AWS Lambda using the CLI](./deploy_aws_lambda_cli.md).
 
