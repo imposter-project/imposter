@@ -4,6 +4,8 @@ Bundling is the inclusion of mock configuration alongside the Imposter binaries 
 
 This keeps all elements of the mock in a single package, simplifying deployment and distribution of your mocks.
 
+Plugins configured in your project can also be bundled into the package — see [Bundling plugins](#bundling-plugins) below.
+
 ### Advantages
 
 - Engine and configuration can be deployed in a single step
@@ -145,4 +147,33 @@ $ docker run --rm -it -p 8080:8080 example/mocks
 This is a standard Docker container image, so you can push it to a registry and run it anywhere Docker runs.
 
 > See [the Docker example project](https://github.com/imposter-project/examples/tree/main/docker) for a working example.
+
+## Bundling plugins
+
+When you create a bundle using the CLI, the plugins listed in your [project configuration file](./project_config.md) (`imposter-project.yaml`) are included in the bundle automatically, so the deployed mock has everything it needs without a separate plugin installation step. This applies to both Docker and AWS Lambda bundles.
+
+Use `--include-plugins=false` to create a bundle without plugins:
+
+```shell
+$ imposter bundle -t docker --include-plugins=false -o example/mock:v1
+```
+
+### Plugins in AWS Lambda bundles
+
+Plugin bundling for AWS Lambda only applies to engine versions that use the native (5.x) runtime. The CLI downloads the plugins as native binaries for the target CPU architecture selected with `-a`/`--architecture` (default `amd64`), regardless of the platform you are bundling from:
+
+```shell
+$ imposter bundle -t awslambda -v 5 -a arm64 -o bundle.zip
+```
+
+> [!NOTE]
+> Bundled plugins are only loaded by the engine when the `IMPOSTER_EXTERNAL_PLUGINS` environment variable is set to `true` on the Lambda function. The CLI logs a reminder when it creates a bundle with plugins. See [Plugins](./plugins.md) for more information on how plugins are loaded.
+
+If the resolved engine version uses the JVM runtime the CLI logs a warning and creates the bundle without plugins. Passing `--include-plugins` explicitly with a JVM engine version is an error, so use a 5.x engine version to bundle plugins.
+
+Plugins that only exist for the JVM engine (such as `store-redis`) have no native build, so they are skipped with a warning and the remaining plugins are bundled.
+
+> If you create a Lambda bundle manually (see [Creating a bundle for Lambda (manual)](#creating-a-bundle-for-lambda-manual)), you must supply the plugin binaries yourself and set `IMPOSTER_EXTERNAL_PLUGINS=true` on the function.
+
+Deploying with `imposter remote deploy` bundles configured plugins automatically for native engine versions and manages the `IMPOSTER_EXTERNAL_PLUGINS` variable for you — see [Deploy Imposter to AWS Lambda using the CLI](./deploy_aws_lambda_cli.md).
 

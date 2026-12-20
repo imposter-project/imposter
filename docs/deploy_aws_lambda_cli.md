@@ -77,6 +77,7 @@ Available configuration options are:
 | `anonAccess`    | Whether to permit anonymous access to the Lambda function URL (`true` or `false`)                                                                                                                       | `false`                                                                        |
 | `architecture`  | The lambda architecture, which can be `x86_64` or `arm64`                                                                                                                                               | `x86_64`                                                                       |
 | `engineVersion` | The version of the Imposter engine to use, such as `3.2.1`                                                                                                                                              | `latest` unless set by CLI config file                                         |
+| `externalPlugins` | Whether the CLI manages the `IMPOSTER_EXTERNAL_PLUGINS` environment variable on the function: `auto` sets it according to whether plugins are bundled, `unmanaged` leaves it for you to manage (for example, when plugins are supplied by a Lambda layer) | `auto` |
 | `functionName`  | The name of the AWS Lambda function, which must adhere to the [AWS function naming rules](https://docs.aws.amazon.com/lambda/latest/dg/API_CreateFunction.html#SSS-CreateFunction-request-FunctionName) | `imposter-<dir name>` e.g. `imposter-example` if config dir name was `example` |
 | `iamRoleName`   | The name of a custom IAM Role for the Lambda's execution role. If it doesn't exist, it will be created with this name.                                                                                  | `ImposterLambdaExecutionRole`                                                  |
 | `memory`        | The amount of memory, in megabytes, for the function, such as `768`                                                                                                                                     | `768`                                                                          |
@@ -109,6 +110,20 @@ deployed workspace 'example'
 Base URL: https://url-to-invoke-lambda-function
 Status: https://url-to-invoke-lambda-function/system/status
 ```
+
+#### Plugins
+
+If your [project configuration file](./project_config.md) lists plugins, `imposter remote deploy` bundles them into the deployment package automatically for native (5.x) engine versions, downloading the native binaries for the configured `architecture`. The CLI also sets the `IMPOSTER_EXTERNAL_PLUGINS` environment variable on the function — `true` when plugins are bundled and `false` when they are not — while preserving any other environment variables already configured on the function.
+
+For JVM engine versions, including the default `latest` which currently resolves to a JVM engine version, plugins are not bundled and a warning is logged.
+
+If you supply plugins yourself, for example through a Lambda layer, set `externalPlugins=unmanaged` so the CLI leaves the `IMPOSTER_EXTERNAL_PLUGINS` variable alone:
+
+```shell
+$ imposter remote config externalPlugins=unmanaged
+```
+
+See [Plugins](./plugins.md) and [Bundling plugins](./bundle.md#bundling-plugins) for more information.
 
 #### Step 4: Test your Lambda
 
