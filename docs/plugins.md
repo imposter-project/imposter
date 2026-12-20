@@ -47,6 +47,8 @@ Imposter 5.x requires you to also set the `IMPOSTER_EXTERNAL_PLUGINS` environmen
 
 See [available plugins for Imposter 5](https://github.com/imposter-project/imposter-go/tree/main/external/plugins).
 
+When plugins are bundled into an AWS Lambda deployment package by the CLI (see [Bundling plugins](./bundle.md)), they are loaded from within the package when `IMPOSTER_EXTERNAL_PLUGINS=true` is set on the function, so you do not need to set `IMPOSTER_PLUGIN_DIR` for bundled plugins.
+
 ## Using the CLI
 
 If you are using the [Imposter CLI](./run_imposter_cli.md), you can install a plugin with:
